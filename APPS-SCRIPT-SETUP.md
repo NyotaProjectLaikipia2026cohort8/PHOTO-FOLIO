@@ -28,7 +28,7 @@ Do not put the spreadsheet ID or any credentials in the public website JavaScrip
 ## 3. Authorize and deploy
 
 1. Save the project.
-2. From the function selector, select `doGet` and click **Run** once. Approve the requested Google Sheets and email permissions. If the editor does not offer `doGet`, select `validateEnquiry_` only for a syntax check; deployment will request authorization on first execution.
+2. In **Project Settings** → **Script Properties**, add the spreadsheet property first. Then select the `setup` function from the function selector and click **Run** once. Approve the Google Sheets and email permissions. The setup function creates the Enquiries tab and checks the optional email-notification permission.
 3. Click **Deploy** → **New deployment**.
 4. Select the gear icon and choose **Web app**.
 5. Set **Execute as** to **Me**.
