@@ -51,7 +51,7 @@ if(recordImage){
 }
 const form=$("#contactForm"),status=$("#formStatus");
 if(form){
- const APPS_SCRIPT_URL="PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+ const APPS_SCRIPT_URL="https://script.google.com/macros/s/AKfycbwK6SigTLBwvgRkLed9hcCWL10ImlzR39F6q275Crf4lSU79UwBHCS39r1ydSyisDM/exec";
  form.addEventListener("submit",async event=>{
   event.preventDefault();
   if(!form.reportValidity())return;
