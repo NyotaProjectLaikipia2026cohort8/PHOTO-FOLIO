@@ -1,0 +1,68 @@
+name: Optimise portfolio portrait
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/optimise-portrait.yml"
+      - "Resume/assets/img/profile/profile-square-11.webp"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: optimise-portfolio-portrait
+  cancel-in-progress: false
+
+jobs:
+  optimise:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install image processor
+        run: npm install --no-save sharp
+
+      - name: Generate responsive AVIF and WebP sizes
+        run: |
+          node <<'NODE'
+          const sharp = require('sharp');
+          const fs = require('node:fs/promises');
+          const path = require('node:path');
+          (async () => {
+            const source = 'Resume/assets/img/profile/profile-square-11.webp';
+            const out = 'Resume/assets/img/profile/optimised';
+            await fs.mkdir(out, { recursive: true });
+            const metadata = await sharp(source).metadata();
+            if (!metadata.width || !metadata.height) throw new Error('Could not read source portrait dimensions.');
+            for (const width of [360, 600, 900, 1200]) {
+              if (width > metadata.width) continue;
+              const base = sharp(source).resize({ width, withoutEnlargement: true });
+              await base.clone().avif({ quality: 48, effort: 5 }).toFile(path.join(out, `portrait-${width}.avif`));
+              await base.clone().webp({ quality: 76, effort: 5 }).toFile(path.join(out, `portrait-${width}.webp`));
+            }
+            console.log('Generated responsive portrait sizes from', metadata.width, '×', metadata.height);
+          })().catch(error => { console.error(error); process.exit(1); });
+          NODE
+
+      - name: Commit optimised variants
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Resume/assets/img/profile/optimised/
+          if git diff --cached --quiet; then
+            echo "No optimised image changes to commit."
+          else
+            git commit -m "perf: add responsive portrait image variants [skip ci]"
+            git push origin HEAD:main
+          fi
