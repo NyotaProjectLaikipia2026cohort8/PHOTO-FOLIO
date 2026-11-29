@@ -23,6 +23,22 @@ const CONFIG = Object.freeze({
   MAX_MESSAGE: 4000
 });
 
+function setup() {
+  const spreadsheetId = PropertiesService.getScriptProperties().getProperty('SPREADSHEET_ID');
+  if (!spreadsheetId) throw new Error('Add SPREADSHEET_ID in Project Settings → Script Properties first.');
+  const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+  let sheet = spreadsheet.getSheetByName(CONFIG.SHEET_NAME);
+  if (!sheet) sheet = spreadsheet.insertSheet(CONFIG.SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(CONFIG.HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1, 1, 1, CONFIG.HEADERS.length).setFontWeight('bold');
+  }
+  // Request the optional email-notification authorization during setup.
+  MailApp.getRemainingDailyQuota();
+  return 'Setup complete. Spreadsheet connected: ' + spreadsheet.getName();
+}
+
 function doGet() {
   return jsonOutput_({
     ok: true,
