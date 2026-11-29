@@ -59,10 +59,6 @@ if(form){
   const payload=new URLSearchParams();
   ["name","email","topic","subject","message","website"].forEach(key=>payload.set(key,String(data.get(key)||"").trim()));
   const button=form.querySelector('button[type="submit"]');
-  if(APPS_SCRIPT_URL==="PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE"){
-   if(status)status.textContent="The contact form backend is not configured yet. Please email samterrencekabatha@gmail.com directly.";
-   return;
-  }
   if(button){button.disabled=true;button.textContent="Sending enquiry…";}
   if(status)status.textContent="Sending your enquiry securely to the Cohort 8 contact desk…";
   try{
