@@ -51,15 +51,29 @@ if(recordImage){
 }
 const form=$("#contactForm"),status=$("#formStatus");
 if(form){
- form.addEventListener("submit",event=>{
-  event.preventDefault();if(!form.reportValidity())return;
-  const data=new FormData(form),name=String(data.get("name")||"").trim(),email=String(data.get("email")||"").trim(),topic=String(data.get("topic")||"").trim(),subject=String(data.get("subject")||"").trim()||topic,message=String(data.get("message")||"").trim();
-  if(!name||!email||!topic||!message){if(status)status.textContent="Please complete all required fields.";return;}
-  const body=["Name: "+name,"Email: "+email,"Inquiry topic: "+topic,"","Message:",message,"","Sent via the NYOTA Cohort 8 Visual Chronicle contact desk."].join("\n");
-  const mailto="mailto:samterrencekabatha@gmail.com?subject="+encodeURIComponent("[NYOTA Cohort 8] "+subject)+"&body="+encodeURIComponent(body);
-  if(status)status.textContent="Your email application should open with the enquiry prepared. Please review and send it there.";
-  window.location.href=mailto;
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText("To: samterrencekabatha@gmail.com\nSubject: [NYOTA Cohort 8] "+subject+"\n\n"+body).catch(()=>{});}
+ const APPS_SCRIPT_URL="PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!form.reportValidity())return;
+  const data=new FormData(form);
+  const payload=new URLSearchParams();
+  ["name","email","topic","subject","message","website"].forEach(key=>payload.set(key,String(data.get(key)||"").trim()));
+  const button=form.querySelector('button[type="submit"]');
+  if(APPS_SCRIPT_URL==="PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE"){
+   if(status)status.textContent="The contact form backend is not configured yet. Please email samterrencekabatha@gmail.com directly.";
+   return;
+  }
+  if(button){button.disabled=true;button.textContent="Sending enquiry…";}
+  if(status)status.textContent="Sending your enquiry securely to the Cohort 8 contact desk…";
+  try{
+   await fetch(APPS_SCRIPT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"},body:payload.toString()});
+   form.reset();
+   if(status)status.textContent="Your enquiry has been sent to the contact endpoint. Because Google Apps Script uses a cross-origin no-cors request, this page cannot verify the spreadsheet write. If you need confirmation, email samterrencekabatha@gmail.com.";
+  }catch(error){
+   if(status)status.textContent="We could not send the enquiry. Please email samterrencekabatha@gmail.com directly.";
+  }finally{
+   if(button){button.disabled=false;button.textContent="Send enquiry ↗";}
+  }
  });
 }
 const copy=$("#copyEmail");
